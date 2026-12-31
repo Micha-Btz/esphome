@@ -1,21 +1,17 @@
 #pragma once
-#include <Arduino.h>
 
-#include "esp_adc_cal.h"
+#include "esp_attr.h"
+#include "esp_sleep.h"
+
 #include "esphome/components/display/display_buffer.h"
 #include "esphome/components/display/display_color_utils.h"
 #include "esphome/core/component.h"
 #include "esphome/core/hal.h"
-#include "esphome/core/version.h"
 
 namespace esphome {
 namespace lilygo_t5_47 {
 
-#if ESPHOME_VERSION_CODE >= VERSION_CODE(2023, 12, 0)
 class LilygoT547Display : public display::DisplayBuffer {
-#else 
-class LilygoT547Display : public PollingComponent, public display::DisplayBuffer {
-#endif
  public:
   float get_setup_priority() const override;
 
@@ -27,7 +23,7 @@ class LilygoT547Display : public PollingComponent, public display::DisplayBuffer
   int get_height_internal() override;
 
   void fill(Color color) override;
-  
+
   void on_shutdown() override;
 
   void set_full_update_every(uint32_t value) { this->full_update_every_ = value; }
@@ -46,9 +42,9 @@ class LilygoT547Display : public PollingComponent, public display::DisplayBuffer
   void power_on();
   void power_off();
 
-#if ESPHOME_VERSION_CODE >= VERSION_CODE(2022,6,0)
-  display::DisplayType get_display_type() override { return display::DisplayType::DISPLAY_TYPE_BINARY; }
-#endif
+  display::DisplayType get_display_type() override {
+    return display::DisplayType::DISPLAY_TYPE_BINARY;
+  }
 
  protected:
   void HOT draw_absolute_pixel_internal(int x, int y, Color color) override;
