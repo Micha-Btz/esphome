@@ -19,3 +19,7 @@ def add_epdiy_library() -> None:
     """
     cg.add_library(f"file://{_LIB_DIR / 'epdiy'}", None)
     cg.add_library(f"file://{_LIB_DIR / 'epdiy_monochrome'}", None)
+
+    # epdiy still compiles the legacy I2C driver files (unused on the
+    # LILYGO_T5_47 board). Silence the IDF 6 end-of-life warning for them.
+    cg.add_build_flag("-DCONFIG_I2C_SUPPRESS_DEPRECATE_WARN=1")
