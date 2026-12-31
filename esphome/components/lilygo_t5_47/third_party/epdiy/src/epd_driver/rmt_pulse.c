@@ -78,7 +78,7 @@ void IRAM_ATTR pulse_ckv_ticks(uint16_t high_time_ticks,
   while (!rmt_tx_done) {
   };
   volatile rmt_item32_t *rmt_mem_ptr =
-      &(RMTMEM.chan[RMT_PULSE_CHANNEL].data32[0]);
+      (volatile rmt_item32_t *)(&(RMTMEM.chan[RMT_PULSE_CHANNEL].data32[0]));
   if (high_time_ticks > 0) {
     rmt_mem_ptr->level0 = 1;
     rmt_mem_ptr->duration0 = high_time_ticks;
