@@ -1,5 +1,11 @@
 # ESPHome AI Collaboration Guide
 
+> **Branch `lilygo_5_4_adc_fix`:** this fork adds ESP-IDF 6 compatible LilyGo
+> T5 4.7" e-paper support (`esphome/components/lilygo_t5_47`). Read
+> [`esphome/components/lilygo_t5_47/AGENTS.md`](esphome/components/lilygo_t5_47/AGENTS.md)
+> first for branch-specific goals, constraints and patch history. The upstream
+> guidance below still applies to the rest of the repository.
+
 This document provides essential context for AI models interacting with this project. Adhering to these guidelines will ensure consistency and maintain code quality.
 
 ## 1. Project Overview & Purpose

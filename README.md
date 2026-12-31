@@ -13,6 +13,14 @@
 
 ---
 
+> **Branch `lilygo_5_4_adc_fix`:** this fork adds ESP-IDF 6 compatible support
+> for the LilyGo T5 4.7" e-paper (ED047TC1). See
+> [`esphome/components/lilygo_t5_47/README.md`](esphome/components/lilygo_t5_47/README.md)
+> for usage and [`AGENTS.md`](esphome/components/lilygo_t5_47/AGENTS.md) for the
+> plan and patch history.
+
+---
+
 [![ESPHome - A project from the Open Home Foundation](https://www.openhomefoundation.org/badges/esphome.png)](https://www.openhomefoundation.org/)
 
 ## Sponsors
