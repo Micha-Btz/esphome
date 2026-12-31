@@ -10,9 +10,7 @@ extern "C" {
 namespace esphome {
 namespace lilygo_t5_47 {
 
-#ifndef ADC_ATTEN_DB_11
-#define ADC_ATTEN_DB_11 11
-#endif
+#define ADC_ATTEN_DB_11 ((adc_atten_t)11)
 static const char *const TAG = "lilygo_t5_47.sensor";
 
 // GPIO 36 on the original ESP32 is ADC1 channel 0; the battery is measured
