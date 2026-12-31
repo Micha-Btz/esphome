@@ -1,10 +1,110 @@
 #include "rmt_pulse.h"
+#include "esp_idf_version.h"
+#include "esp_intr_alloc.h"
+#include "esp_system.h"
+#include "soc/rmt_struct.h"
+
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+
+#include "esp_private/periph_ctrl.h"
+#include "esp_rom_gpio.h"
+#include "hal/gpio_hal.h"
+#include "hal/rmt_ll.h"
+#include "hal/rmt_periph.h"
+#include "soc/rmt_reg.h"
+
+#ifndef SOC_RMT_MEM_WORDS_PER_CHANNEL
+#define SOC_RMT_MEM_WORDS_PER_CHANNEL 48
+#endif
+
+// IDF 6 removed rmt_item32_t and rmt_mem_t from the public headers.
+typedef union {
+  struct {
+    uint32_t duration0 : 15;
+    uint32_t level0 : 1;
+    uint32_t duration1 : 15;
+    uint32_t level1 : 1;
+  };
+  uint32_t val;
+} rmt_item32_t;
+
+typedef struct {
+  struct {
+    uint32_t data32[SOC_RMT_MEM_WORDS_PER_CHANNEL];
+  } chan[RMT_LL_CHANS_PER_INST];
+} rmt_mem_block_t;
+extern rmt_mem_block_t RMTMEM;
+
+#define RMT_PULSE_CHANNEL 1
+
+static intr_handle_t gRMT_intr_handle = NULL;
+static gpio_hal_context_t s_rmt_gpio_hal = {.dev = GPIO_HAL_GET_HW(GPIO_PORT_0)};
+
+volatile bool rmt_tx_done = true;
+
+static void IRAM_ATTR rmt_interrupt_handler(void *arg) {
+  (void) arg;
+  rmt_tx_done = true;
+  RMT.int_clr.val = RMT.int_st.val;
+}
+
+void rmt_pulse_init(gpio_num_t pin) {
+  PERIPH_RCC_ATOMIC() {
+    rmt_ll_reset_register(0);
+    rmt_ll_enable_bus_clock(0, true);
+  }
+  rmt_ll_enable_group_clock(&RMT, true);
+
+  gpio_hal_func_sel(&s_rmt_gpio_hal, pin, PIN_FUNC_GPIO);
+  gpio_set_direction(pin, GPIO_MODE_OUTPUT);
+  esp_rom_gpio_connect_out_signal(pin, soc_rmt_signals[0].channels[RMT_PULSE_CHANNEL].tx_sig, false, 0);
+
+  rmt_ll_set_group_clock_src(&RMT, RMT_PULSE_CHANNEL, RMT_CLK_SRC_DEFAULT, 1, 0, 0);
+  // Divide 80MHz APB Clock by 8 -> .1us resolution delay
+  rmt_ll_tx_set_channel_clock_div(&RMT, RMT_PULSE_CHANNEL, 8);
+  rmt_ll_tx_set_mem_blocks(&RMT, RMT_PULSE_CHANNEL, 2);
+  rmt_ll_enable_mem_access_nonfifo(&RMT, true);
+  rmt_ll_tx_enable_loop(&RMT, RMT_PULSE_CHANNEL, false);
+  rmt_ll_tx_enable_carrier_modulation(&RMT, RMT_PULSE_CHANNEL, false);
+  rmt_ll_tx_fix_idle_level(&RMT, RMT_PULSE_CHANNEL, 0, true);
+
+  esp_intr_alloc(soc_rmt_signals[0].irq, ESP_INTR_FLAG_LEVEL3,
+                 rmt_interrupt_handler, 0, &gRMT_intr_handle);
+  RMT.int_ena.val |= 1u << (RMT_PULSE_CHANNEL * 3);
+}
+
+void IRAM_ATTR pulse_ckv_ticks(uint16_t high_time_ticks,
+                               uint16_t low_time_ticks, bool wait) {
+  while (!rmt_tx_done) {
+  };
+  volatile rmt_item32_t *rmt_mem_ptr =
+      &(RMTMEM.chan[RMT_PULSE_CHANNEL].data32[0]);
+  if (high_time_ticks > 0) {
+    rmt_mem_ptr->level0 = 1;
+    rmt_mem_ptr->duration0 = high_time_ticks;
+    rmt_mem_ptr->level1 = 0;
+    rmt_mem_ptr->duration1 = low_time_ticks;
+  } else {
+    rmt_mem_ptr->level0 = 1;
+    rmt_mem_ptr->duration0 = low_time_ticks;
+    rmt_mem_ptr->level1 = 0;
+    rmt_mem_ptr->duration1 = 0;
+  }
+  rmt_mem_ptr[1].val = 0;
+  rmt_tx_done = false;
+  rmt_ll_tx_reset_pointer(&RMT, RMT_PULSE_CHANNEL);
+  rmt_ll_rx_set_mem_owner(&RMT, RMT_PULSE_CHANNEL, RMT_LL_MEM_OWNER_SW);
+  rmt_ll_tx_start(&RMT, RMT_PULSE_CHANNEL);
+  while (wait && !rmt_tx_done) {
+  };
+}
+
+#else
+
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wcpp"
 #include "driver/rmt.h"
 #pragma GCC diagnostic pop
-#include "esp_system.h"
-#include "soc/rmt_struct.h"
 
 static intr_handle_t gRMT_intr_handle = NULL;
 
@@ -83,6 +183,8 @@ void IRAM_ATTR pulse_ckv_ticks(uint16_t high_time_ticks,
   while (wait && !rmt_tx_done) {
   };
 }
+
+#endif
 
 void IRAM_ATTR pulse_ckv_us(uint16_t high_time_us, uint16_t low_time_us,
                             bool wait) {
