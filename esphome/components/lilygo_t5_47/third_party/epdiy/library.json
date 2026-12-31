@@ -1,0 +1,13 @@
+{
+  "name": "epdiy",
+  "version": "1.0.0-idf6",
+  "description": "Vendored from daernsinstantfortress/epdiy@lilygo-t5-47, patched for ESP-IDF 6",
+  "keywords": ["eink", "epaper", "epdiy", "lilygo-t5-47"],
+  "license": "LGPL-3.0",
+  "frameworks": ["arduino", "espidf"],
+  "platforms": "espressif32",
+  "build": {
+    "includeDir": "src/epd_driver/include",
+    "srcDir": "src/epd_driver"
+  }
+}

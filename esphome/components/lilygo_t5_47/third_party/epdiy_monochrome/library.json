@@ -1,0 +1,15 @@
+{
+  "name": "Epdiy-Monochrome",
+  "version": "1.0.0-idf6",
+  "description": "Vendored from daernsinstantfortress/platformio-epdiy-monochrome, monochrome wrapper around epdiy",
+  "keywords": ["eink", "epaper", "epdiy", "monochrome"],
+  "license": "Unlicense",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": [
+    {
+      "name": "epdiy",
+      "version": "*"
+    }
+  ]
+}
