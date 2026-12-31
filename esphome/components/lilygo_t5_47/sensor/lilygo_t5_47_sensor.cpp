@@ -28,7 +28,7 @@ void LilygoT547Sensor::setup() {
   }
 
   adc_oneshot_chan_cfg_t channel_config = {};
-  channel_config.atten = 11;  // ADC_ATTEN_DB_11 (11 dB attenuation), used for battery voltage measurement on GPIO 36
+  channel_config.atten = ADC_ATTEN_DB_11;  // 11 dB attenuation, used for battery voltage measurement on GPIO 36
   channel_config.bitwidth = ADC_BITWIDTH_12;
   if (adc_oneshot_config_channel(this->adc_handle_, ADC_CHANNEL_0, &channel_config) != ESP_OK) {
     ESP_LOGE(TAG, "Failed to configure ADC1 channel 0 for battery voltage");

@@ -35,7 +35,7 @@ void LilygoT547Display::setup() {
     ESP_LOGD(TAG, "Resetting periodic full update countdown to 0.");
     full_update_countdown_ = 0;
   } else {
-    ESP_LOGD(TAG, "Restored periodic full update countdown to PRIu32.", full_update_countdown_);
+    ESP_LOGD(TAG, "Restored periodic full update countdown to %u.", (unsigned int)full_update_countdown_);
   }
 }
 
@@ -48,7 +48,7 @@ void LilygoT547Display::flush_screen_changes() {
   eink_power_on();
 
   if (this->full_update_every_ > 0) {
-    ESP_LOGD(TAG, "Periodic full update countdown PRIu32.", full_update_countdown_);
+    ESP_LOGD(TAG, "Periodic full update countdown %u.", (unsigned int)full_update_countdown_);
 
     if (full_update_countdown_ == 0) {
       full_update_countdown_ = this->full_update_every_;
@@ -78,7 +78,7 @@ void LilygoT547Display::power_off() { eink_power_off(); }
 
 void LilygoT547Display::dump_config() {
   LOG_DISPLAY("", "Lilygo T5 47 Display", this);
-  ESP_LOGCONFIG(TAG, "  Full Update Every: PRIu32", this->full_update_every_);
+  ESP_LOGCONFIG(TAG, "  Full Update Every: %u", (unsigned int)this->full_update_every_);
   LOG_UPDATE_INTERVAL(this);
 }
 
