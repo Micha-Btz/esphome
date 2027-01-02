@@ -10,7 +10,6 @@ extern "C" {
 namespace esphome {
 namespace lilygo_t5_47 {
 
-#define ADC_ATTEN_DB_11 ((adc_atten_t)11)
 static const char *const TAG = "lilygo_t5_47.sensor";
 
 // GPIO 36 on the original ESP32 is ADC1 channel 0; the battery is measured
@@ -22,18 +21,21 @@ void LilygoT547Sensor::setup() {
   adc_oneshot_unit_init_cfg_t init_config = {};
   init_config.unit_id = ADC_UNIT_1;
   init_config.ulp_mode = ADC_ULP_MODE_DISABLE;
-  if (adc_oneshot_new_unit(&init_config, &this->adc_handle_) != ESP_OK) {
-    ESP_LOGE(TAG, "Failed to initialize ADC1 for battery voltage");
-    this->mark_failed();
+  esp_err_t err = adc_oneshot_new_unit(&init_config, &this->adc_handle_);
+  if (err != ESP_OK) {
+    ESP_LOGE(TAG, "Failed to initialize ADC1 for battery voltage: %d", err);
+    this->mark_failed(LOG_STR("ADC1 init failed"));
     return;
   }
 
   adc_oneshot_chan_cfg_t channel_config = {};
-  channel_config.atten = ADC_ATTEN_DB_11;  // 11 dB attenuation, used for battery voltage measurement on GPIO 36
+  // IDF 6 replaced ADC_ATTEN_DB_11 with ADC_ATTEN_DB_12 (same as ESPHome's "11db" mapping)
+  channel_config.atten = ADC_ATTEN_DB_12;
   channel_config.bitwidth = ADC_BITWIDTH_12;
-  if (adc_oneshot_config_channel(this->adc_handle_, ADC_CHANNEL_0, &channel_config) != ESP_OK) {
-    ESP_LOGE(TAG, "Failed to configure ADC1 channel 0 for battery voltage");
-    this->mark_failed();
+  err = adc_oneshot_config_channel(this->adc_handle_, ADC_CHANNEL_0, &channel_config);
+  if (err != ESP_OK) {
+    ESP_LOGE(TAG, "Failed to configure ADC1 channel 0 for battery voltage: %d", err);
+    this->mark_failed(LOG_STR("ADC1 channel config failed"));
     return;
   }
 
