@@ -65,6 +65,13 @@ the driver libraries inside the component.
    and `PERIPH_RCC_ATOMIC()` + `i2s_ll_*` for I2S1 clock enable/reset.
 7. Suppress legacy I2C end-of-life warning.
 8. Branch documentation (`AGENTS.md`, `README.md`, and root `README.md` note).
+9. Follow-up IDF 6 compile fixes: `rmt_item32_t` pointer cast, `esp_sleep_get_wakeup_causes()`
+   and log format strings.
+10. Battery sensor uses `ADC_ATTEN_DB_12` (IDF 6's replacement for `ADC_ATTEN_DB_11`,
+    matching ESPHome's `"11db"` mapping) and passes the `esp_err_t` plus a reason to
+    `mark_failed()`. Do **not** define `ADC_ATTEN_DB_11` as a numeric value or cast:
+    `adc_atten_t` is a dense enum (0, 1, 2, 3), so `(adc_atten_t) 11` is invalid and
+    makes `adc_oneshot_config_channel()` fail at runtime.
 
 ## Rules for further changes
 
